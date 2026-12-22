@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClassPulse AI — Privacy-Preserving Classroom Intelligence</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#cpGrad)" />
+            <path d="M7 17h3.5l2.2-6 3.2 11 2.6-8 1.9 3H25" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="cpGrad" x1="2" y1="2" x2="30" y2="30">
+                <stop stop-color="#10B981"/>
+                <stop offset="1" stop-color="#6366F1"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">ClassPulse <strong>AI</strong></span>
+          <span class="brand-sub">Offline Classroom Agent</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="live">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/><circle cx="7.5" cy="10.5" r="1" fill="currentColor"/></svg>
+          <span>Live Monitor</span>
+          <span class="nav-pill live-dot" id="liveBadge" hidden>LIVE</span>
+        </button>
+        <button class="nav-item" data-view="attendance">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Attendance</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-view="agents">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l2.4 4.9L20 8l-4 3.9.9 5.6L12 14.8 7.1 17.5 8 11.9 4 8l5.6-1.1L12 2z"/></svg>
+          <span>AI Insights</span>
+          <span class="nav-count" id="insightsCountBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="privacy">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>Privacy Vault</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="vault-card">
+          <div class="vault-row">
+            <span class="status-dot emerald"></span>
+            <strong>100% On-Device</strong>
+          </div>
+          <p class="vault-meta">Zero raw video or audio leaves RAM. Stored locally in SQLite.</p>
+          <div class="vault-stats">
+            <span>Media: <b>0 B</b></span>
+            <span id="sidebarDbSize">DB: —</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="pageTitle">Overview Dashboard</h1>
+            <p class="page-subtitle" id="pageSubtitle">Multimodal classroom engagement, automated attendance &amp; local AI insights</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="chip chip-privacy" title="No cloud APIs, no raw face photos, no audio recordings">
+            <span class="status-dot emerald"></span> Offline Local • 0 Raw Media
+          </span>
+          <button class="btn btn-primary btn-sm" id="quickSimBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            Start Session
+          </button>
+          <button class="icon-btn" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- ================= VIEW: OVERVIEW ================= -->
+        <section class="view active" id="view-overview">
+          <div class="kpi-grid" id="overviewKpis"></div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Latest Session Engagement Timeline</h2>
+                  <p class="card-sub" id="overviewTimelineSub">Loading latest telemetry…</p>
+                </div>
+                <div class="legend-inline">
+                  <span><i class="dot indigo"></i> Engagement</span>
+                  <span><i class="dot emerald"></i> Attention</span>
+                  <span><i class="dot amber"></i> Q&amp;A Burst</span>
+                </div>
+              </div>
+              <div class="chart-box chart-lg">
+                <canvas id="overviewTimelineCanvas"></canvas>
+                <div class="chart-tooltip" id="overviewTooltip" hidden></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Course Comparison</h2>
+                  <p class="card-sub">Average engagement vs. target</p>
+                </div>
+              </div>
+              <div class="chart-box chart-md">
+                <canvas id="courseCompareCanvas"></canvas>
+              </div>
+              <div class="course-mini-list" id="courseMiniList"></div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Agent Reasoning Feed</h2>
+                  <p class="card-sub">Actionable teaching insights generated offline</p>
+                </div>
+                <button class="btn btn-ghost btn-xs" data-goto="agents">View all →</button>
+              </div>
+              <div class="insights-list" id="overviewInsightsList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Recent Sessions</h2>
+                  <p class="card-sub">Recorded in local SQLite vault</p>
+                </div>
+                <button class="btn btn-ghost btn-xs" data-goto="analytics">Deep dive →</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Course &amp; Topic</th>
+                      <th>Attendance</th>
+                      <th>Engagement</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentSessionsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: LIVE MONITOR ================= -->
+        <section class="view" id="view-live">
+          <div class="card control-bar">
+            <div class="control-group">
+              <label class="field-label" for="liveCourseSelect">Course</label>
+              <select id="liveCourseSelect" class="input"></select>
+            </div>
+            <div class="control-group grow">
+              <label class="field-label" for="liveTopicInput">Session Topic</label>
+              <input id="liveTopicInput" class="input" type="text" value="Live Multimodal Lecture — Neural Architectures" placeholder="Enter session topic…" />
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="liveModeSelect">Capture Mode</label>
+              <select id="liveModeSelect" class="input">
+                <option value="simulation">Simulation Mode (No Camera)</option>
+                <option value="webcam">Live Webcam &amp; Mic (On-Device)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="liveFilterSelect">Privacy Filter</label>
+              <select id="liveFilterSelect" class="input">
+                <option value="pixelate">Pixelate Blur</option>
+                <option value="edges">Edge Contours</option>
+                <option value="heatmap">Zone Heatmap</option>
+              </select>
+            </div>
+            <div class="control-actions">
+              <button class="btn btn-primary" id="startLiveBtn">Start Session</button>
+              <button class="btn btn-danger" id="endLiveBtn" disabled>End &amp; Analyze</button>
+            </div>
+          </div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Privacy-Preserving Visual Sensor</h2>
+                  <p class="card-sub" id="sensorStatusText">Ready — Raw frames processed in RAM only and immediately discarded</p>
+                </div>
+                <span class="chip chip-privacy" id="livePrivacyBadge">REDACTION: PIXELATE</span>
+              </div>
+              <div class="sensor-stage">
+                <video id="webcamVideo" autoplay playsinline muted hidden></video>
+                <canvas id="sensorCanvas" width="760" height="390"></canvas>
+                <div class="sensor-overlay-top">
+                  <span class="hud-pill" id="hudSessionTimer">00:00</span>
+                  <span class="hud-pill" id="hudHeadCount">Seats Est: 0</span>
+                  <span class="hud-pill" id="hudMotion">Motion: 0.00</span>
+                  <span class="hud-pill emerald" id="hudPrivacyFlag">RAW: DISCARDED</span>
+                </div>
+                <div class="sensor-empty" id="sensorEmptyHint">
+                  <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                  <p><strong>Click “Start Session”</strong> to launch real-time privacy-filtered attendance &amp; engagement monitoring.</p>
+                  <small>Use <em>Simulation Mode</em> for instant synthetic demo or <em>Live Webcam &amp; Mic</em> for real local browser processing.</small>
+                </div>
+              </div>
+
+              <div class="sim-events-bar" id="simEventsBar">
+                <span class="sim-label">Classroom Events:</span>
+                <button class="btn btn-ghost btn-xs" id="evtQaBtn" disabled>Trigger Q&amp;A Burst</button>
+                <button class="btn btn-ghost btn-xs" id="evtDipBtn" disabled>Simulate Attention Dip</button>
+                <button class="btn btn-ghost btn-xs" id="evtGroupBtn" disabled>Group Activity Boost</button>
+                <button class="btn btn-ghost btn-xs" id="evtCheckinBtn" disabled>Auto Check-In Batch</button>
+              </div>
+            </div>
+
+            <div class="stack-col">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Live Metrics</h2>
+                    <p class="card-sub">Streaming to SQLite every 3s</p>
+                  </div>
+                </div>
+                <div class="mini-kpis">
+                  <div class="mini-kpi"><span>Engagement</span><strong id="liveEngVal">—</strong></div>
+                  <div class="mini-kpi"><span>Attention</span><strong id="liveAttVal">—</strong></div>
+                  <div class="mini-kpi"><span>Audio dB</span><strong id="liveDbVal">—</strong></div>
+                  <div class="mini-kpi"><span>Speaking %</span><strong id="liveSpkVal">—</strong></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Audio DSP Spectrum</h2>
+                    <p class="card-sub">FFT energy &amp; ZCR (no recording)</p>
+                  </div>
+                  <span class="chip" id="liveQaIndicator">Quiet</span>
+                </div>
+                <div class="chart-box chart-sm">
+                  <canvas id="audioSpectrumCanvas"></canvas>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Spatial Zone Map</h2>
+                    <p class="card-sub">k-Anonymity smoothed occupancy</p>
+                  </div>
+                </div>
+                <div id="liveZoneMap"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Streaming Attendance Check-Ins</h2>
+                <span class="chip" id="liveAttCount">0 Verified</span>
+              </div>
+              <div class="ticker-list" id="liveCheckinTicker">
+                <div class="empty-inline">Start a session to observe anonymized SHA-256 hash matches.</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Live Agent Reasoning Log</h2>
+                <span class="chip chip-indigo">4 Agents Ready</span>
+              </div>
+              <div class="ticker-list" id="liveAgentLog">
+                <div class="empty-inline">Waiting for live telemetry frames…</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: ATTENDANCE ================= -->
+        <section class="view" id="view-attendance">
+          <div class="card control-bar">
+            <div class="control-group grow">
+              <label class="field-label" for="attSessionSelect">Select Session</label>
+              <select id="attSessionSelect" class="input"></select>
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="attSearchInput">Search Student / Hash</label>
+              <input id="attSearchInput" class="input" type="search" placeholder="Name, ID, or cp_hash_…" />
+            </div>
+            <div class="control-group">
+              <label class="field-label" for="attStatusFilter">Status</label>
+              <select id="attStatusFilter" class="input">
+                <option value="all">All Statuses</option>
+                <option value="present">Present</option>
+                <option value="late">Late</option>
+                <option value="absent">Absent</option>
+              </select>
+            </div>
+            <div class="control-actions">
+              <button class="btn btn-ghost" id="exportAttBtn">Export CSV</button>
+              <button class="btn btn-primary" id="openEnrollModalBtn">+ Enroll Student</button>
+            </div>
+          </div>
+
+          <div class="grid-1-3">
+            <div class="card">
+              <h2 class="card-title">Attendance Summary</h2>
+              <p class="card-sub" id="attSessionMeta">—</p>
+              <div class="donut-wrap" id="attDonutWrap"></div>
+              <div class="att-stat-list" id="attStatList"></div>
+              <div class="privacy-note">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Students are verified via salted SHA-256 hash tokens. No face images exist in SQLite.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Anonymized Attendance Ledger</h2>
+                <span class="card-sub">Click any status pill to update SQLite instantly</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Anonymous Token</th>
+                      <th>Zone</th>
+                      <th>Check-In</th>
+                      <th>Confidence</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendanceTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: ANALYTICS ================= -->
+        <section class="view" id="view-analytics">
+          <div class="card control-bar">
+            <div class="control-group grow">
+              <label class="field-label" for="analyticsSessionSelect">Inspect Session</label>
+              <select id="analyticsSessionSelect" class="input"></select>
+            </div>
+            <div class="control-actions">
+              <button class="btn btn-ghost" id="rerunAnalysisBtn">Re-run AI Agents</button>
+              <button class="btn btn-primary" id="exportSessionBtn">Export Session CSV</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="analyticsKpis"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Multimodal Engagement, Attention &amp; Audio Activity</h2>
+                <p class="card-sub">Hover across timeline to inspect synchronized CV + DSP metrics</p>
+              </div>
+              <div class="legend-inline">
+                <span><i class="dot indigo"></i> Engagement %</span>
+                <span><i class="dot emerald"></i> Attention %</span>
+                <span><i class="dot sky"></i> Speaking Ratio %</span>
+                <span><i class="dot amber"></i> Q&amp;A Band</span>
+              </div>
+            </div>
+            <div class="chart-box chart-xl">
+              <canvas id="analyticsTimelineCanvas"></canvas>
+              <div class="chart-tooltip" id="analyticsTooltip" hidden></div>
+            </div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Spatial Zone Breakdown</h2>
+                  <p class="card-sub">Privacy-preserving zone engagement (k-anonymity protected)</p>
+                </div>
+              </div>
+              <div id="analyticsZoneMap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Session Phase &amp; Audio Profile</h2>
+                  <p class="card-sub">Average engagement across lecture segments</p>
+                </div>
+              </div>
+              <div class="chart-box chart-md">
+                <canvas id="phaseBarCanvas"></canvas>
+              </div>
+              <div class="audio-profile-row" id="audioProfileRow"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: AI AGENTS ================= -->
+        <section class="view" id="view-agents">
+          <div class="agent-strip" id="agentStrip"></div>
+
+          <div class="grid-2-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Teaching Insights &amp; Interventions</h2>
+                  <p class="card-sub">Evidence-backed findings across all local sessions</p>
+                </div>
+                <div class="filter-pills" id="insightFilterPills">
+                  <button class="pill active" data-sev="all">All</button>
+                  <button class="pill" data-sev="critical">Critical</button>
+                  <button class="pill" data-sev="warning">Warning</button>
+                  <button class="pill" data-sev="positive">Positive</button>
+                </div>
+              </div>
+              <div class="insights-list tall" id="allInsightsList"></div>
+            </div>
+
+            <div class="card chat-card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Offline Pedagogical Copilot</h2>
+                  <p class="card-sub">Zero-internet reasoning grounded in SQLite</p>
+                </div>
+                <span class="chip chip-indigo">Local Agent</span>
+              </div>
+              <div class="prompt-chips">
+                <button class="prompt-chip" data-q="Why did attention drop in the latest session?">Why did attention drop?</button>
+                <button class="prompt-chip" data-q="Which seating zone needs attention?">Seating zones?</button>
+                <button class="prompt-chip" data-q="Summarize attendance and late arrivals">Attendance summary</button>
+                <button class="prompt-chip" data-q="Suggest a teaching plan for my next class">Next class plan</button>
+                <button class="prompt-chip" data-q="How is student privacy preserved?">Privacy check</button>
+              </div>
+              <div class="chat-messages" id="chatMessages">
+                <div class="chat-msg bot">
+                  <div class="chat-meta">Pedagogical Advisor • Offline</div>
+                  <p>Hi! I analyze your local ClassPulse SQLite data without sending anything online. Ask me about attention dips, seating zones, audio balance, attendance, or a tailored lesson plan.</p>
+                </div>
+              </div>
+              <form class="chat-input-row" id="chatForm">
+                <input id="chatInput" class="input" type="text" placeholder="Ask about your classroom data…" autocomplete="off" />
+                <button type="submit" class="btn btn-primary">Ask</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= VIEW: PRIVACY VAULT ================= -->
+        <section class="view" id="view-privacy">
+          <div class="kpi-grid" id="privacyKpis"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Privacy-by-Design Offline Architecture</h2>
+                <p class="card-sub">End-to-end local data flow proving zero raw video or audio ever persists</p>
+              </div>
+              <span class="chip chip-privacy">VERIFIED LOCAL</span>
+            </div>
+            <div class="arch-diagram" id="archDiagram"></div>
+          </div>
+
+          <div class="grid-1-1">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Local Privacy Policies</h2>
+                  <p class="card-sub">Persisted in SQLite privacy_settings</p>
+                </div>
+                <button class="btn btn-danger btn-xs" id="purgeTelemetryBtn">Purge Expired Data</button>
+              </div>
+              <form id="privacySettingsForm" class="settings-list"></form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Course Catalog Management</h2>
+                  <p class="card-sub">Add local courses &amp; engagement targets</p>
+                </div>
+                <button class="btn btn-primary btn-xs" id="openCourseModalBtn">+ Add Course</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Code</th>
+                      <th>Course</th>
+                      <th>Seats</th>
+                      <th>Target</th>
+                    </tr>
+                  </thead>
+                  <tbody id="coursesTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Immutable Privacy Audit Log</h2>
+                <p class="card-sub">Every redaction, enrollment hash, export, and purge event</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Event</th>
+                    <th>Actor</th>
+                    <th>Detail</th>
+                    <th>Rows</th>
+                    <th>No Raw Media</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Enroll Student -->
+  <div class="modal-backdrop" id="enrollModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="enrollModalTitle">
+      <div class="modal-header">
+        <h3 id="enrollModalTitle">Enroll Student (Privacy-Preserving)</h3>
+        <button class="icon-btn" data-close-modal="enrollModal">✕</button>
+      </div>
+      <form id="enrollForm" class="modal-body">
+        <div class="privacy-note compact">
+          <strong>Zero Biometric Photo Storage:</strong> A salted SHA-256 anonymous token (<code>cp_hash_…</code>) is generated locally on the backend.
+        </div>
+        <label class="field-label">Course<select name="course_id" id="enrollCourseSelect" class="input" required></select></label>
+        <label class="field-label">Student ID Code<input name="student_code" class="input" placeholder="e.g. STU-1199" required /></label>
+        <label class="field-label">Display Name<input name="display_name" class="input" placeholder="e.g. Maya Kapoor" required /></label>
+        <label class="field-label">Primary Seat Zone
+          <select name="seat_zone" class="input">
+            <option value="Front">Front</option>
+            <option value="Middle" selected>Middle</option>
+            <option value="Back">Back</option>
+          </select>
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="enrollModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Generate Token &amp; Enroll</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Course -->
+  <div class="modal-backdrop" id="courseModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="courseModalTitle">
+      <div class="modal-header">
+        <h3 id="courseModalTitle">Add New Course</h3>
+        <button class="icon-btn" data-close-modal="courseModal">✕</button>
+      </div>
+      <form id="courseForm" class="modal-body">
+        <label class="field-label">Course Code<input name="code" class="input" placeholder="e.g. AI-402" required /></label>
+        <label class="field-label">Course Name<input name="name" class="input" placeholder="e.g. Edge Robotics &amp; Perception" required /></label>
+        <label class="field-label">Instructor<input name="instructor" class="input" placeholder="Dr. Ravi Mehta" required /></label>
+        <div class="grid-2-eq">
+          <label class="field-label">Schedule<input name="schedule" class="input" placeholder="Thu 15:00" /></label>
+          <label class="field-label">Room<input name="room" class="input" placeholder="Lab C-210" /></label>
+        </div>
+        <label class="field-label">Target Engagement (%)<input name="target_engagement" type="number" min="40" max="98" value="78" class="input" /></label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="courseModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Course</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
